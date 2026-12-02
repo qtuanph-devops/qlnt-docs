@@ -31,7 +31,7 @@ Frontend:
 ```bash
 cd apps/web
 cp .env.example .env
-npm install
+npm ci --legacy-peer-deps
 npm start
 ```
 
@@ -40,14 +40,24 @@ Web mac dinh chay tai `http://localhost:3000`, backend tai
 
 ## Docker va CI
 
-- Core Dockerfile build bang Maven va chay tren Java 17 JRE voi user khong-root,
-  port 9090.
-- Web Dockerfile build React bang Node 20; nginx unprivileged phuc vu port 8080.
-- Workflow `.github/workflows/ci.yml` dung Java 17 va Node 20.
-- Maven job bo qua tests vi test context can MySQL; web job chay tests voi
+- Core Dockerfile build bang Maven 3.10.2, chay tren Java 17 JRE voi user
+  khong-root, port 9090.
+- Web Dockerfile build React bang Node 26 LTS; nginx unprivileged 1.30 phuc vu
+  port 8080.
+- Workflow `.github/workflows/ci.yml` dung Java 17 va Node 26 LTS.
+- Maven job chay `verify` voi MySQL service; web job chay tests voi
   `--passWithNoTests`, sau do build.
-- Image du kien: `ghcr.io/<owner>/qlnt-core` va `ghcr.io/<owner>/qlnt-web`.
-  Workflow push image khi event la push vao `main`.
+- Branch `dev` chay verify va build image CI-local, khong publish.
+- Push `staging` hoac `main` sau khi verify thanh cong se push image len GHCR
+  voi tag theo commit `sha-<commit>`.
+- `staging` cap nhat tag trong `qlnt-deploy:deploy/development`; `main` cap
+  nhat `qlnt-deploy:deploy/production`. Workflow tao va merge PR de cap nhat hai
+  file values.
+- Workflow can repository secret `DEPLOY_REPO_TOKEN`: fine-grained PAT chi cap
+  quyen Contents va Pull requests read/write tren `qlnt-deploy`. Publish GHCR
+  dung `GITHUB_TOKEN` voi `packages: write`.
+- `staging`, `main` va hai nhanh `deploy/*` duoc bao ve bang PR; `dev` cho phep
+  push truc tiep.
 
 ## Helm
 
@@ -71,6 +81,10 @@ helm lint ./helm-charts/web
 helm template core ./helm-charts/core -n qlnt-stage
 helm template web ./helm-charts/web -n qlnt-stage
 ```
+
+`deploy/development` theo doi image tu `staging`; `deploy/production` theo doi
+image tu `main`. Moi nhanh luu `sha-<commit>` rieng trong
+`helm-charts/core/values.yaml` va `helm-charts/web/values.yaml`.
 
 Lenh cai chart mau:
 

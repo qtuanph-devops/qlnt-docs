@@ -14,7 +14,8 @@ microservice nhu contract chinh thuc.
   version hay data migration.
 - Mo hinh can ho/cu dan luu quan he qua nhieu ID scalar/element collection va
   apartment number string; chua co ranh gioi ownership ro cho database rieng.
-- Hien co mot context-load test; CI backend bo qua test va ghi chu can MySQL that.
+- Backend hien chi co mot context-load test; CI chay no voi MySQL service, nhung
+  chua co test nghiep vu/integration cho cac luong quan trong.
 
 ## Khop noi frontend/backend
 
@@ -47,11 +48,17 @@ contract chinh thuc.
 - Cac security permitAll cho parking/contribution/SePay co route pattern nhung
   chua thay handler trong core. Xac nhan lai truoc khi them controller.
 
+## CI va test coverage
+
+- Web chua co test files; `--passWithNoTests` giu CI xanh nhung khong cung cap
+  test coverage.
+- Web build hien cho phep ESLint warnings (`CI=false`); can don warnings cu truoc
+  khi chuyen sang che do fail-on-warning.
+
 ## Cac quyet dinh can chot
 
 1. Chot domain ownership, nhat la resident/user va apartment membership.
 2. Chot API/public contract truoc khi thay doi URL cho React.
 3. Chuan hoa amount/currency va luong thanh toan truoc khi tach billing.
 4. Them migration co version va quy trinh backfill/chuyen du lieu.
-5. Them integration tests co database ephemeral/realistic truoc khi bo
-   `-DskipTests`.
+5. Bo sung integration tests cho auth, apartment membership va bill lifecycle.

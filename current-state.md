@@ -23,7 +23,8 @@ domain de xuat duoc trinh bay rieng trong
 
 ### Web
 
-- React 18, Create React App (`react-scripts` 5), React Router 6 va Chakra UI.
+- React 18, Create React App (`react-scripts` 5), Node.js 26 LTS, React Router 6
+  va Chakra UI.
 - `src/routes.js` khai bao cac man hinh auth, admin va user.
 - Man hinh nghiep vu gom quan ly can ho, cu dan, hoa don, thanh toan va profile.
 - Frontend dung Axios/fetch; API base URL lay tu `REACT_APP_API_BASE_URL` va
@@ -41,8 +42,7 @@ domain de xuat duoc trinh bay rieng trong
 - Email OTP dung SMTP. OTP/cache hien tai nam trong Caffeine trong bo nho; Redis
   dependency co mat nhung cau hinh va luong su dung Redis dang comment/khong
   duoc bat trong config hien tai.
-- Backend co mot test `contextLoads`; workflow CI hien build Maven voi
-  `-DskipTests`.
+- Backend co mot test `contextLoads`; CI chay test nay voi MySQL service.
 
 ## Khoi tao du lieu
 
@@ -59,12 +59,14 @@ production.
 
 ## Build va phat hanh
 
-- GitHub Actions workflow `platform-ci` loc thay doi trong `apps/web` va
-  `services/core`.
-- Web chay test (chap nhan khong co test) va production build.
-- Core build Maven, bo qua test. Hai Docker image du kien la
-  `ghcr.io/<owner>/qlnt-web` va `ghcr.io/<owner>/qlnt-core`; workflow push image
-  khi push vao nhanh `main`.
+- GitHub Actions workflow `platform-ci` chay verify tren `dev`, `staging`,
+  `main` va pull request vao cac nhanh nay.
+- Web chay test (chap nhan chua co test) va production build.
+- Core chay `mvnw verify` voi MySQL 8.4.
+- `dev` chi build image CI-local; `staging` va `main` publish image GHCR voi tag
+  `sha-<commit>` sau khi verify thanh cong.
+- `staging` cap nhat tag trong `qlnt-deploy:deploy/development`; `main` cap
+  nhat `qlnt-deploy:deploy/production` qua PR tu dong.
 - Docker image backend chay user khong-phai-root. Web image dung nginx
   unprivileged.
 - `qlnt-deploy` co Helm chart cho core/web va chart mau. Ingress mac dinh tat.
