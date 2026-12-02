@@ -47,6 +47,8 @@ Web mac dinh chay tai `http://localhost:3000`, backend tai
 - Workflow `.github/workflows/ci.yml` dung Java 17 va Node 26 LTS.
 - Maven job chay `verify` voi MySQL service; web job chay tests voi
   `--passWithNoTests`, sau do build.
+- Core Docker image duoc dong goi tu JAR da verify, tranh tai dependency Maven
+  lan thu hai trong image build.
 - Branch `dev` chay verify va build image CI-local, khong publish.
 - Push `staging` hoac `main` sau khi verify thanh cong se push image len GHCR
   voi tag theo commit `sha-<commit>`.
