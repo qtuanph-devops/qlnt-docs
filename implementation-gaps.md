@@ -14,7 +14,7 @@ microservice nhu contract chinh thuc.
   version hay data migration.
 - Mo hinh can ho/cu dan luu quan he qua nhieu ID scalar/element collection va
   apartment number string; chua co ranh gioi ownership ro cho database rieng.
-- Backend hien chi co mot context-load test; CI chay no voi MySQL service, nhung
+- Backend hien chi co mot context-load test; CI chay no voi PostgreSQL service tam, nhung
   chua co test nghiep vu/integration cho cac luong quan trong.
 
 ## Khop noi frontend/backend

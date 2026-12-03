@@ -10,7 +10,7 @@ Trinh duyet
   └── React web (apps/web)
        └── HTTP API /api
             └── Spring Boot core (services/core, port 9090)
-                 └── MySQL
+                 └── PostgreSQL
 ```
 
 `services/identity`, `property`, `billing`, `notification`, `reporting` va
@@ -27,8 +27,8 @@ domain de xuat duoc trinh bay rieng trong
   va Chakra UI.
 - `src/routes.js` khai bao cac man hinh auth, admin va user.
 - Man hinh nghiep vu gom quan ly can ho, cu dan, hoa don, thanh toan va profile.
-- Frontend dung Axios/fetch; API base URL lay tu `REACT_APP_API_BASE_URL` va
-  mac dinh local la `http://localhost:9090`.
+- Frontend dung Axios/fetch; goi `/api` cung origin. `REACT_APP_API_BASE_URL`
+  mac dinh rong; luc dev, CRA proxy `/api` sang `http://localhost:9090`.
 - Token duoc luu trong `localStorage`, gui qua `Authorization: Bearer ...`.
 
 ### Backend
@@ -36,13 +36,13 @@ domain de xuat duoc trinh bay rieng trong
 - Java 17, Spring Boot 3.4.3, Maven; ung dung khoi dong tai port 9090.
 - Code Java nam trong package `com.example.demo`, gom controller, DTO, entity,
   repository, service, security, validation va util.
-- Persistence dung Spring Data JPA/Hibernate va MySQL 8. Schema duoc cap nhat
+- Persistence dung Spring Data JPA/Hibernate va PostgreSQL 17. Schema duoc cap nhat
   bang `spring.jpa.hibernate.ddl-auto=update`; chua co migration Flyway/Liquibase
   trong repo.
 - Email OTP dung SMTP. OTP/cache hien tai nam trong Caffeine trong bo nho; Redis
   dependency co mat nhung cau hinh va luong su dung Redis dang comment/khong
   duoc bat trong config hien tai.
-- Backend co mot test `contextLoads`; CI chay test nay voi MySQL service.
+- Backend co mot test `contextLoads`; CI chay test nay voi PostgreSQL service tam.
 
 ## Khoi tao du lieu
 
@@ -62,7 +62,7 @@ production.
 - GitHub Actions workflow `platform-ci` chay verify tren `dev`, `staging`,
   `main` va pull request vao cac nhanh nay.
 - Web chay test (chap nhan chua co test) va production build.
-- Core chay `mvnw verify` voi MySQL 8.4.
+- Core chay `mvnw verify` voi PostgreSQL 17.
 - `dev` chi build image CI-local; `staging` va `main` publish image GHCR voi tag
   `sha-<commit>` sau khi verify thanh cong.
 - `staging` cap nhat tag trong `qlnt-deploy:deploy/development`; `main` cap

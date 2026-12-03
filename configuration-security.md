@@ -2,18 +2,43 @@
 
 ## Bien moi truong
 
-| Bien | Bat buoc | Ghi chu |
-|---|---:|---|
-| `APP_JWT_SECRET` | Co | Base64 cua key ngau nhien; sau decode toi thieu 32 bytes de dung HS256. |
-| `APP_ADMIN_PASSWORD` | Co | Mat khau dung khi khoi tao user `admin` lan dau. |
-| `SPRING_DATASOURCE_URL` | Khong | Mac dinh local tro toi MySQL `bluemoon_db`. |
-| `SPRING_DATASOURCE_USERNAME` | Khong | Mac dinh `root`. |
-| `SPRING_DATASOURCE_PASSWORD` | Khong | Mac dinh rong; cung cap secret cho moi truong that. |
-| `SPRING_MAIL_HOST` / `SPRING_MAIL_PORT` | Khong | Mac dinh Gmail SMTP, port 587. |
-| `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD` | Khi gui email | SMTP credentials. |
-| `APP_JWT_EXPIRATION` | Khong | Mac dinh 36,000,000 ms (10 gio). |
-| `APP_CORS_ALLOWED_ORIGINS` | Khong | Danh sach origin, phan cach dau phay. |
-| `REACT_APP_API_BASE_URL` | Khi build web | URL cong khai cua API; day la public config, khong phai secret. |
+| Bien | Bat buoc | Noi khai bao | Ghi chu |
+|---|---:|---|---|
+| `APP_JWT_SECRET` | Co | Secret | Base64 cua key ngau nhien; sau decode toi thieu 32 bytes de dung HS256. |
+| `APP_ADMIN_PASSWORD` | Co | Secret | Mat khau dung khi khoi tao user `admin` lan dau. |
+| `SPRING_DATASOURCE_URL` | Co khi deploy | ConfigMap/values | JDBC URL PostgreSQL, vi du `jdbc:postgresql://host:5432/bluemoon_db?sslmode=require`. |
+| `SPRING_DATASOURCE_USERNAME` | Co khi deploy | Secret | User PostgreSQL; nen la role rieng, khong dung `postgres`. |
+| `SPRING_DATASOURCE_PASSWORD` | Co khi deploy | Secret | Password cua role do. |
+| `SPRING_MAIL_HOST` / `SPRING_MAIL_PORT` | Khong | ConfigMap/values | Mac dinh Gmail SMTP, port 587. |
+| `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD` | Khi gui email | Secret | SMTP credentials. |
+| `APP_JWT_EXPIRATION` | Khong | ConfigMap/values | Mac dinh 36,000,000 ms (10 gio). |
+| `APP_CORS_ALLOWED_ORIGINS` | Khong | ConfigMap/values | Danh sach origin, phan cach dau phay. |
+| `REACT_APP_API_BASE_URL` | Khong | Build-time public | Mac dinh rong = goi `/api` cung origin; khong phai secret. |
+
+## Database PostgreSQL
+
+- `bluemoon_db` trong JDBC URL la ten **database**, khong phai schema.
+- Phai tao database truoc khi app start; PostgreSQL khong tu tao database.
+- Schema mac dinh la `public`; Hibernate `ddl-auto=update` tu tao bang trong do.
+- Du lieu mau do `ApartmentConfig` va `AdminUserInitializer` seed khi bang rong.
+- PostgreSQL so sanh chuoi phan biet hoa/thuong. Can chuan hoa email ve lowercase
+  khi dang ky/dang nhap, hoac dung `LOWER(email)` trong query.
+
+Tao database va role rieng:
+
+```sql
+CREATE ROLE qlnt LOGIN PASSWORD 'mat-khau-manh';
+CREATE DATABASE bluemoon_db OWNER qlnt ENCODING 'UTF8' TEMPLATE template0;
+```
+
+Khong dung user `postgres` cho ung dung. Role so huu database la du de tao bang
+trong schema `public` (PostgreSQL 15+).
+
+JDBC URL cho moi truong that:
+
+```text
+jdbc:postgresql://<host>:5432/bluemoon_db?sslmode=require
+```
 
 `APP_JWT_SECRET` va `APP_ADMIN_PASSWORD` khong co fallback trong
 `application.properties`. Khong commit gia tri that. `.env` local trong web

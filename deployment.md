@@ -2,13 +2,13 @@
 
 ## Dependencies runtime
 
-- MySQL 8 cho backend.
+- PostgreSQL 17 cho backend; co the dat ngoai cluster.
 - SMTP neu dung OTP/email.
 - Redis la tuy chon trong phu thuoc, nhung config Redis hien dang comment.
 - Kubernetes/Rancher va ingress controller neu deploy qua Helm.
 
-Khong tim thay Docker Compose, Argo CD Application hay manifest tao MySQL trong
-hai repo hien tai. MySQL/Redis/Ingress duoc xem la ha tang ben ngoai.
+Khong tim thay Docker Compose, Argo CD Application hay manifest tao PostgreSQL
+trong hai repo hien tai. PostgreSQL/Redis/Ingress duoc xem la ha tang ben ngoai.
 
 ## Chay local
 
@@ -45,7 +45,7 @@ Web mac dinh chay tai `http://localhost:3000`, backend tai
 - Web Dockerfile build React bang Node 26 LTS; nginx unprivileged 1.30 phuc vu
   port 8080.
 - Workflow `.github/workflows/ci.yml` dung Java 17 va Node 26 LTS.
-- Maven job chay `verify` voi MySQL service; web job chay tests voi
+- Maven job chay `verify` voi PostgreSQL service tam; web job chay tests voi
   `--passWithNoTests`, sau do build.
 - Core Docker image duoc dong goi tu JAR da verify, tranh tai dependency Maven
   lan thu hai trong image build.
@@ -72,8 +72,18 @@ Web mac dinh chay tai `http://localhost:3000`, backend tai
 | `sample-service` | Chart mau | 80 |
 
 Ingress va autoscaling mac dinh tat. Core doc runtime credentials tu
-`qlnt-runtime-secrets`; chi URL datasource va CORS origin duoc dat trong values
-mac dinh.
+`qlnt-runtime-secrets` qua `envFrom`; `SPRING_DATASOURCE_URL` va
+`APP_CORS_ALLOWED_ORIGINS` nam trong `env:` cua `values.yaml`.
+
+PostgreSQL nam ngoai cluster. Truoc khi cai chart:
+
+1. Tao database `bluemoon_db` va role rieng (xem
+   [cau hinh va bao mat](configuration-security.md)).
+2. Tro `SPRING_DATASOURCE_URL` toi host Postgres, vi du
+   `jdbc:postgresql://<host>:5432/bluemoon_db?sslmode=require`.
+3. Tao Secret `qlnt-runtime-secrets` voi username/password cua role do.
+
+Hibernate `ddl-auto=update` tao bang khi core start; khong can chay SQL tao bang.
 
 Lenh kiem tra chart:
 
