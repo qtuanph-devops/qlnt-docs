@@ -1,5 +1,10 @@
 # Danh muc API hien co
 
+> Trang thai 2026-12-05: `services/property` va `services/billing` da co Go
+> service v1 voi public path tuong thich core. Core van la runtime chinh;
+> frontend chua route sang service moi. Billing cung cap them internal API
+> duoi `/internal/v1/**` (xem `services/billing/api/internal-openapi.yaml`).
+
 Danh sach duoi day duoc rut tu annotation mapping trong
 `services/core/src/main/java/com/example/demo/controller`. Day la route duoc
 khai bao trong source, khong phai bao dam rang moi flow frontend dang hoat dong.
@@ -98,3 +103,39 @@ Kiem tra lai tung man hinh va quyet dinh endpoint nao can implement, endpoint na
 la code cu can bo truoc khi tach service. Danh sach nay duoc tim bang doi chieu
 request trong `apps/web/src` voi controller mappings, khong phai API contract
 da duoc phe duyet.
+
+## Billing service (Go) — implemented v1
+
+`services/billing` da implement cac path sau, giu nguyen contract core:
+
+```text
+GET    /api/bills/list
+GET    /api/bills/filter
+GET    /api/bills/{id}
+POST   /api/bills/{id}/mark-paid
+DELETE /api/bills/{id}
+GET    /api/admin/bills
+POST   /api/admin/bills
+GET    /api/admin/bills/{id}
+PUT    /api/admin/bills/edit/{id}
+DELETE /api/admin/bills/{id}
+POST   /api/admin/bills/{id}/confirm-payment
+```
+
+Internal API:
+
+```text
+POST /internal/v1/bills/first-occupancy
+GET  /internal/v1/bills?apartmentNumber=&status=
+GET  /internal/v1/bills/{id}
+GET  /internal/v1/bills/by-reference/{code}
+POST /internal/v1/bills/{id}/payments/manual
+GET  /internal/v1/fee-units
+```
+
+Deviation da chot: `mark-paid` yeu cau `ROLE_ADMIN` va tra 404 JSON khi
+missing; auth error dung 401/403 JSON. Chi tiet trong
+`services/billing/docs/decisions.md`.
+
+Frontend gap endpoints `/api/bills/batch-update-status`, `/api/bills/batch`,
+`/api/fee-units`, `/api/utility-bills/**` van chua implement.

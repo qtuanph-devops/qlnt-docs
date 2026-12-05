@@ -13,11 +13,23 @@ Trinh duyet
                  └── PostgreSQL
 ```
 
-`services/identity`, `property`, `billing`, `notification`, `reporting` va
-`gateway` trong `qlnt-platform` hien chi co README mo ta huong tuong lai; khong
-co module build hay controller/service tuong ung. Kien truc dich va ranh gioi
-domain de xuat duoc trinh bay rieng trong
+`services/identity`, `notification`, `reporting` va `gateway` trong
+`qlnt-platform` hien chi co README mo ta huong tuong lai. `services/property`
+va `services/billing` da co code Go/Gin v1, migration, test va backfill,
+nhung **chua cutover traffic**: core Spring van la runtime chinh. Kien truc
+dich va ranh gioi domain de xuat duoc trinh bay rieng trong
 [lo trinh migration](microservice-migration.md).
+
+## Trang thai migration (2026-12-05)
+
+- **Property**: Go/Gin v1, PostgreSQL rieng `qlnt_property`, internal API,
+  backfill/reconcile, REA parity pass. Nhanh `feat/property-service-go`.
+- **Billing**: Go/Gin v1, PostgreSQL rieng `qlnt_billing`, internal API,
+  payment ledger, outbox, backfill/reconcile, REA parity pass. Nhanh
+  `feat/billing-service-go`.
+- **Identity**: teammate phu trach, chua co code trong nhanh hien tai.
+- Core van so huu write path va notification; cac service moi chay parallel.
+- Chua co gateway/BFF, chua route public traffic sang service moi.
 
 ## Thanh phan
 

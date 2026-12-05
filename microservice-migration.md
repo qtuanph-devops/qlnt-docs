@@ -12,6 +12,17 @@
 - Khong tach service chi dua tren ten folder README; tach khi co nhu cau deploy,
   scale, ownership va kha nang van hanh doc lap.
 
+## Trang thai implement (2026-12-05)
+
+| Service | Trang thai | Ghi chu |
+|---|---|---|
+| Property | v1 implemented, chua cutover | Go/Gin, DB `qlnt_property`, internal API, backfill, REA parity |
+| Billing | v1 implemented, chua cutover | Go/Gin, DB `qlnt_billing`, payment ledger, outbox, internal API, backfill, REA parity |
+| Identity | teammate, chua co code | — |
+| Notification/Reporting/Gateway | chua implement | — |
+
+Core Spring van la runtime chinh. Chua route frontend traffic sang service moi.
+
 ## Bounded contexts ung vien
 
 | Context ung vien | Code hien tai | Viec can lam truoc khi tach |
