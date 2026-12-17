@@ -1,64 +1,19 @@
-# Khoang trong va sai lech hien tai
+# Khoảng trống và lưu ý vận hành hiện tại
 
-Tai lieu nay ghi nhan nhung diem can xac minh/hoan thien truoc khi xem cac README
-microservice nhu contract chinh thuc.
+Các endpoint frontend/backend thiếu trước đây (`/api/utility-bills/**`, `/api/fee-units/**`, `/api/bills/batch`, `/api/notifications/**`, `/api/payments/process`, `/api/admin/users/batch/notify`, `/api/reports/**`, `/api/admin/export/bills`, `/api/export/apartments`, `/api/export/users`) **đều đã được implement trên nhánh `dev`** trong 7 Go microservice.
 
-## Kien truc va du lieu
+Danh sách dưới đây ghi nhận các việc **thuộc phía hạ tầng, dữ liệu và triển khai** cần hoàn tất trước khi chuyển traffic từ `core` sang bộ microservice mới:
 
-- `services/core` dang chua nghiep vu; cac thu muc `identity`, `property`,
-  `billing`, `notification`, `reporting`, `gateway` chua co code.
-- README placeholder mo ta `rooms`, `rentals`, `parking_lots`, payment
-  transactions va nhieu API tuong lai. Cac entity/bang do chua xuat hien trong
-  model JPA hien tai.
-- Hibernate `ddl-auto=update` dang tu cap nhat schema; chua thay migration co
-  version hay data migration.
-- Mo hinh can ho/cu dan luu quan he qua nhieu ID scalar/element collection va
-  apartment number string; chua co ranh gioi ownership ro cho database rieng.
-- Backend hien chi co mot context-load test; CI chay no voi PostgreSQL service tam, nhung
-  chua co test nghiep vu/integration cho cac luong quan trong.
+## 1. Hạ tầng và khởi tạo thủ công (chưa có trong `qlnt-deploy`)
+- **Database PostgreSQL thủ công**: Code Go không tự tạo DB/bảng; cần tạo 4 DB + 4 role và chạy các file trong [database/](database/README.md).
+- **Redis cho `identity`**: cần instance Redis 7 để `identity` chạy (nếu thiếu `REDIS_URL`, service sẽ thoát ngay khi start).
+- **Helm charts trong `qlnt-deploy`**: hiện `qlnt-deploy` mới có chart `core` và `web`; cần bổ sung chart cho `gateway`, `bff`, `identity`, `property`, `billing`, `notification`, `reporting` và cập nhật Ingress trỏ `/api` sang `gateway:9090`.
 
-## Khop noi frontend/backend
+## 2. Dữ liệu và cấu hình runtime
+- **Backfill dữ liệu từ `bluemoon_db`**: Nếu giữ lại dữ liệu hiện có trên staging/production, cần chạy job backfill của `property` và `billing` (và migrate user/resident sang `qlnt_identity`) trước khi cắt traffic.
+- **Khớp đồng bộ `APP_JWT_SECRET` và `*_INTERNAL_TOKEN`**: Phải cấu hình thống nhất giữa các pod theo [configuration-security.md](configuration-security.md), nếu thiếu `IDENTITY_INTERNAL_TOKEN` / `PROPERTY_INTERNAL_TOKEN` / `BILLING_INTERNAL_TOKEN`, các cuộc gọi nội bộ `/internal/v1/**` sẽ bị từ chối.
+- **SMTP trên `identity`**: Cần khai báo `SMTP_HOST` và credentials nếu sử dụng luồng OTP email.
 
-Frontend request den cac route chua tim thay mapping backend:
-
-- Utility bill, fee unit va batch bill: `/api/utility-bills/**`,
-  `/api/fee-units/**`, `/api/bills/batch`.
-- Export: `/api/admin/export/bills`, `/api/export/apartments`,
-  `/api/export/users`.
-- Notification feed: `/api/notifications/**`.
-
-Kiem tra endpoint nay tren production/current branch truoc khi dua vao API
-contract chinh thuc.
-
-## Seed va README
-
-- `ApartmentConfig` tao 50 can (10 tang x 5), trong khi comment ghi 150.
-- Nhanh tao penthouse kiem tra tang 15 nhung vong lap chi toi tang 10.
-- Initial seed tao can ho mau trong database trong lan start dau tien; can xac
-  nhan co phu hop moi truong production khong.
-
-## Security va runtime
-
-- `APP_JWT_SECRET` va `APP_ADMIN_PASSWORD` hien la required config, nhung deploy
-  phai tao Secret day du truoc khi pod start.
-- OTP cache nam trong memory moi pod; rate limiting/OTP validation can duoc xem
-  lai truoc khi scale ngang.
-- Frontend luu JWT trong localStorage; danh gia lai XSS/token lifetime va nhu cau
-  refresh token.
-- Cac security permitAll cho parking/contribution/SePay co route pattern nhung
-  chua thay handler trong core. Xac nhan lai truoc khi them controller.
-
-## CI va test coverage
-
-- Web chua co test files; `--passWithNoTests` giu CI xanh nhung khong cung cap
-  test coverage.
-- Web build hien cho phep ESLint warnings (`CI=false`); can don warnings cu truoc
-  khi chuyen sang che do fail-on-warning.
-
-## Cac quyet dinh can chot
-
-1. Chot domain ownership, nhat la resident/user va apartment membership.
-2. Chot API/public contract truoc khi thay doi URL cho React.
-3. Chuan hoa amount/currency va luong thanh toan truoc khi tach billing.
-4. Them migration co version va quy trinh backfill/chuyen du lieu.
-5. Bo sung integration tests cho auth, apartment membership va bill lifecycle.
+## 3. Frontend (`apps/web`) và kiểm thử tích hợp E2E
+- **CI tối giản không dựng DB**: CI trong `.github/workflows/ci.yml` không tạo PostgreSQL/Redis tạm, nên các integration test DB trong Go sẽ tự skip trên CI; cần kiểm thử end-to-end luồng thực tế trên môi trường `staging` sau khi deploy đủ 7 pod + DB + Redis.
+- **Web unit tests**: `apps/web/src` hiện chủ yếu mới có test `apiConfig.test.js`; `CI=false` khi `npm run build` vẫn đang cho phép ESLint warning cũ trong code React.

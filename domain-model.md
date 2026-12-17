@@ -1,57 +1,48 @@
-# Mo hinh du lieu va mien nghiep vu
+# Mô hình dữ liệu và miền nghiệp vụ
 
-## Mien dang co trong `core`
+## 1. Phân tách Database theo Bounded Context (nhánh `dev`)
 
-| Mien | Entity/luong chinh | Ghi chu hien tai |
-|---|---|---|
-| Identity | `User`, `Resident`, login, registration OTP, reset password | `User` tham chieu `residentId` bang ID scalar, khong co JPA relation. |
-| Property | `Apartment`, trang thai can ho, cu dan gan voi can ho | Can ho giu tap ID cu dan va ID hoa don; `Resident` giu tap chuoi `apartmentNumber`. |
-| Billing | `Bill`, `ApartmentFeeUnit`, xac nhan thanh toan, QR/payment metadata | Chua co entity rieng cho payment transaction; mot so truong payment nam truc tiep tren `Bill`. |
-| Notification | `Notification`, `ManualNotification`, email OTP | Notification co quan he JPA den `Resident`; manual notification co quan he nhieu-nhieu. |
-| Reporting | `ExcelExportUtil` va cac view/dashboard frontend | Chua thay controller reporting/export trong danh sach mapping backend hien tai. |
+Mỗi microservice có dữ liệu tách biệt và **không join/đọc-ghi trực tiếp database của service khác**. Toàn bộ file SQL tạo bảng thủ công nằm trong [database/](database/README.md):
 
-Day la cach chia mien de doc code monolith, khong phai cac service da tach.
+| Service | Database PostgreSQL | Cache | Bảng sở hữu |
+|---|---|---|---|
+| `identity` | `qlnt_identity` | Redis 7 | `residents`, `users`, `resident_apartment_numbers` |
+| `property` | `qlnt_property` | — | `apartments`, `resident_projection`, `apartment_occupancies` |
+| `billing` | `qlnt_billing` | — | `bills`, `apartment_fee_units`, `payments`, `outbox_events`, `billing_requests` |
+| `notification` | `qlnt_notification` | — | `notifications`, `manual_notifications`, `notification_batches`, `notification_dead_letters` |
+| `bff` | Không | — | Stateless, tổng hợp dữ liệu từ `identity`, `property`, `billing` |
+| `reporting` | Không | — | Stateless, tổng hợp báo cáo & xuất `.xlsx` từ `identity`, `property`, `billing` |
+| `gateway` | Không | — | Stateless reverse proxy |
 
-## Bang va quan he
+*(Monolith cũ `services/core` trên nhánh `staging`/`main` vẫn dùng chung 1 database `bluemoon_db` với `ddl-auto=update`.)*
 
-- `users`: ten dang nhap, BCrypt password, role, activation, `residentId`.
-- `residents`: ho ten, email unique, dien thoai, tuoi, gioi tinh, status, role;
-  danh sach apartment number duoc luu qua element collection
-  `resident_apartment_numbers`.
-- `apartments`: apartment number unique, `roomNumber` dang chuoi, tang, dien
-  tich, type/status; tap ID hoa don va cu dan luu qua
-  `apartment_bills` / `apartment_residents`.
-- `bills`: apartment number dang chuoi, bill type, amount (`Double`), han thanh
-  toan, status va cac truong QR/transaction/payment reference.
-- `apartment_fee_units`: don gia theo m2, dien, nuoc, bai xe.
-- `notifications`: FK den `residents`, noi dung, link, trang thai da doc, thoi
-  diem tao.
-- `manualNotifications`: thong bao thu cong, noi dung va danh sach resident qua
-  bang lien ket nhieu-nhieu.
+## 2. Chi tiết các bảng theo từng database
 
-## Lien ket va gioi han can luu y khi tach
+### `qlnt_identity` ([01-qlnt_identity.sql](database/01-qlnt_identity.sql))
+- `residents`: thông tin cá nhân cư dân (`full_name`, `email` unique, `phone`, `age`, `gender`, `role`, `status`, `created_at`).
+- `users`: tài khoản đăng nhập (`name` unique, BCrypt `password_hash`, `role`, `activation`, `resident_id` FK tới `residents`, `date_created`).
+- `resident_apartment_numbers`: bảng ánh xạ `(resident_id, apartment_number)`.
+- Dữ liệu OTP và phiên đăng ký tạm được lưu trên **Redis 7** (prefix `identity:`), hỗ trợ chạy nhiều replica mà không mất OTP.
 
-1. Lien ket `User`–`Resident` la `residentId`, chua duoc khai bao nhu FK/entity
-   relation. Xac dinh ro owner va chinh sach xoa truoc khi tach identity.
-2. Lien ket can ho–cu dan ton tai theo ca ID va apartment number; cap nhat
-   chuyen tiep giua hai cach nay hien do service thuc hien. Can chuan hoa ID va
-   quy tac dong bo truoc khi tach property.
-3. Hoa don tham chieu can ho bang `apartmentNumber`; `Apartment.billIds` la tap
-   scalar. Chua co `Rental`, `Lease`, `Room`, `Payment` hoac `PaymentTransaction`
-   entity trong model hien tai.
-4. `Bill.amount` la floating-point. Truoc khi tach billing/bao cao, can chot
-   don vi tien, decimal precision, rounding va idempotency cho giao dich.
-5. Hibernate `ddl-auto=update` khong thay the migration co version. Can tao
-   migration va kiem thu chuyen schema truoc khi phan tach database.
+### `qlnt_property` ([02-qlnt_property.sql](database/02-qlnt_property.sql))
+- `apartments`: thông tin căn hộ (`apartment_number` unique, `room_number`, `floor`, `area NUMERIC(10,2)`, `status`, `type`, `version`).
+- `resident_projection`: bản sao read-only thông tin cư dân từ `identity` (`resident_id` PK) phục vụ hiển thị nhanh trong property.
+- `apartment_occupancies`: lịch sử/trạng thái ở thực tế `(apartment_id, resident_id, start_date, end_date, status, billing_status)`. Ràng buộc `uq_occupancy_active` đảm bảo chỉ có 1 bản ghi `ACTIVE` cho mỗi cặp `(apartment_id, resident_id)`; cột `billing_status` (`PENDING`/`DONE`) dùng kích hoạt xuất hóa đơn lần đầu cho cư dân đầu tiên.
 
-## Luong nghiep vu nhin thay trong code
+### `qlnt_billing` ([03-qlnt_billing.sql](database/03-qlnt_billing.sql))
+- `bills`: hóa đơn gắn với `apartment_number` (`bill_type`, `amount NUMERIC(14,2)`, `due_date`, `status`, `reminder_sent_on`, trường QR/transaction/payment reference, `version`).
+- `apartment_fee_units`: bảng đơn giá theo m2, điện, nước, bãi xe (mặc định có sẵn dòng `id = 1`).
+- `payments`: sổ cái thanh toán (`bill_id` FK `ON DELETE RESTRICT`, `provider`, `provider_transaction_id`, `amount`, `status`, `paid_at`, `confirmed_by`, `raw_payload`). Có unique index `uq_payments_manual_succeeded` tránh xác nhận thanh toán thủ công trùng.
+- `outbox_events`: hàng đợi sự kiện billing chưa gửi (`published_at IS NULL`) cho `notification` poll qua HTTP.
+- `billing_requests`: bảng lưu idempotency theo `(request_id, request_type)`.
 
-- Dang ky: POST thong tin user tam vao HTTP session, gui OTP qua email, xac minh
-  OTP roi tao Resident va User.
-- Quan ly can ho: admin tao/sua/xoa can ho; viec gan cu dan cap nhat cac tap ID
-  va co the tao cac bill chi phi khi day la cu dan dau tien.
-- Hoa don: admin tao/sua/xoa bill; resident xem bill qua cac man hinh web; admin
-  co endpoint xac nhan thanh toan.
-- Thong bao: tao notification cho resident va luu thong bao thu cong.
+### `qlnt_notification` ([04-qlnt_notification.sql](database/04-qlnt_notification.sql))
+- `notifications`: hộp thư thông báo của từng `resident_id` (`source_event_id` unique khi phát sinh từ outbox để chống trùng).
+- `manual_notifications`: lưu lịch sử các thông báo thủ công admin đã gửi (`resident_ids JSONB`).
+- `notification_batches`: lưu batch ID user tạm thời theo `admin_username` có `expires_at` (thay cho HTTP session cũ).
+- `notification_dead_letters`: lưu các sự kiện outbox từ `billing` bị lỗi quá số lần retry.
 
-Chi tiet route da khai bao nam trong [API catalog](api-catalog.md).
+## 3. Lưu ý chuyển đổi từ `core` monolith
+1. Dữ liệu tiền `bills.amount` đã chuyển từ `Double` sang `NUMERIC(14,2)`.
+2. OTP/registration và batch notification không còn phụ thuộc HTTP session / bộ nhớ in-memory của từng pod.
+3. Nếu migrate giữ lại dữ liệu từ `bluemoon_db`, chạy SQL khởi tạo schema mới trong [database/](database/README.md) rồi dùng công cụ backfill của `property` và `billing`.

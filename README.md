@@ -1,32 +1,25 @@
 # QuanLyPhongTro documentation
 
-Tai lieu nay ghi lai trang thai hien tai cua he thong va tach ro phan da co trong
-source code voi phan kien truc microservice moi la de xuat. Cap nhat tai lieu
-khi thay doi code hoac quy trinh deploy.
+Tài liệu này mô tả kiến trúc, database, biến môi trường, API và quy trình build/deploy của hệ thống **Quản Lý Nhà Trọ (QLNT)** trên cả nhánh đang vận hành (`staging`/`main` với `core`) và nhánh microservice mới (`dev` với 7 Go services độc lập + `web`).
 
-## Bat dau tu dau
+## Bắt đầu từ đâu
 
-1. [Tong quan hien trang](current-state.md)
-2. [Mo hinh du lieu va mien nghiep vu](domain-model.md)
-3. [Danh muc API hien co](api-catalog.md)
-4. [Cau hinh va bao mat](configuration-security.md)
-5. [Build va deploy](deployment.md)
-6. [Khoang trong va sai lech hien tai](implementation-gaps.md)
-7. [Lo trinh tach microservice de xuat](microservice-migration.md)
+1. [Tổng quan hiện trạng](current-state.md)
+2. [Database SQL thủ công](database/README.md) (`database/*.sql`)
+3. [Cấu hình, Hạ tầng & Biến môi trường K8s (ConfigMap / Secret)](configuration-security.md)
+4. [Mô hình dữ liệu và miền nghiệp vụ](domain-model.md)
+5. [Danh mục API](api-catalog.md)
+6. [Build, CI và Deploy](deployment.md)
+7. [Trạng thái migrate microservice](microservice-migration.md)
+8. [Khoảng trống và lưu ý vận hành](implementation-gaps.md)
 
-## Bien gioi source of truth
+## Ranh giới Source of Truth
 
-- `qlnt-platform` la source code ung dung; `services/core` hien la backend dang
-  chay.
-- `qlnt-deploy` chua Helm chart cho `core`, `web` va chart mau.
-- `qlnt-docs` mo ta hanh vi da doi chieu voi code. Cac muc ghi "de xuat" khong
-  phai la tinh nang da duoc implement.
+- `qlnt-platform`: chứa source code ứng dụng (`apps/web`, 7 Go microservices trong `services/*` trên `dev`, và monolith cũ `services/core` đang chạy trên `staging`/`main`).
+- `qlnt-deploy`: chứa Helm chart triển khai lên Kubernetes/Rancher (`deploy/development` và `deploy/production`).
+- `qlnt-docs`: chứa tài liệu kỹ thuật đối chiếu trực tiếp từ code và toàn bộ file SQL khởi tạo database thủ công trong [database/](database/README.md).
 
-## Repo lien quan
+## Repo liên quan
 
 - [qlnt-platform](https://github.com/qtuanph-devops/qlnt-platform)
 - [qlnt-deploy](https://github.com/qtuanph-devops/qlnt-deploy)
-
-Tai lieu duoc tao tu viec doc README, manifest, controller, entity, service,
-security config, workflow, Helm values va cau truc source hien co. Cac thu muc
-asset vendored va file media khong duoc xem la logic nghiep vu.
