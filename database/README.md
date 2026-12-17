@@ -13,6 +13,7 @@ Các Go microservice trong `qlnt-platform` **không tự tạo database và khô
 | 2 | [02-qlnt_property.sql](02-qlnt_property.sql) | `qlnt_property` | Bảng `apartments`, `resident_projection`, `apartment_occupancies` (gồm `billing_status`) và index |
 | 3 | [03-qlnt_billing.sql](03-qlnt_billing.sql) | `qlnt_billing` | Bảng `bills` (gồm `reminder_sent_on`), `apartment_fee_units` + dòng đơn giá mặc định `id = 1`, `payments` (`ON DELETE RESTRICT`), `outbox_events`, `billing_requests` |
 | 4 | [04-qlnt_notification.sql](04-qlnt_notification.sql) | `qlnt_notification` | Bảng `notifications`, `manual_notifications`, `notification_batches`, `notification_dead_letters` và index |
+| 5 | [05-seed-sample-data.sql](05-seed-sample-data.sql) | Cả 4 database *(tùy chọn)* | Seed dữ liệu mẫu đồng bộ: 50 căn hộ (`A0001`..`A0050`), 3 cư dân/user (`User@123456`), hóa đơn/payment mẫu và thông báo mẫu |
 
 ## Các bước chạy thủ công bằng `psql`
 
@@ -34,6 +35,14 @@ psql -h "$PGHOST" -p "$PGPORT" -U qlnt_property     -d qlnt_property     -v ON_E
 psql -h "$PGHOST" -p "$PGPORT" -U qlnt_billing      -d qlnt_billing      -v ON_ERROR_STOP=1 -f 03-qlnt_billing.sql
 psql -h "$PGHOST" -p "$PGPORT" -U qlnt_notification -d qlnt_notification -v ON_ERROR_STOP=1 -f 04-qlnt_notification.sql
 ```
+
+4. *(Tùy chọn cho staging/demo)* Chạy dữ liệu mẫu đồng bộ cho cả 4 database:
+
+```bash
+psql -h "$PGHOST" -p "$PGPORT" -U postgres -v ON_ERROR_STOP=1 -f 05-seed-sample-data.sql
+```
+
+*(Nếu dùng DBeaver/pgAdmin, mở [05-seed-sample-data.sql](05-seed-sample-data.sql) và chạy từng phần theo chú thích database tương ứng.)*
 
 ## Chuyển dữ liệu từ `core` monolith (nếu giữ lại dữ liệu cũ)
 
