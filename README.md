@@ -19,6 +19,7 @@ từ [tổng quan hiện trạng](current-state.md), sau đó dùng
 6. [Cấu hình, hạ tầng và bảo mật](configuration-security.md)
 7. [Mô hình dữ liệu và miền nghiệp vụ](domain-model.md)
 8. [Danh mục API](api-catalog.md)
+9. [Ảnh chụp giao diện quản trị (Staging)](screenshots/README.md)
 
 ## Repo nào là nguồn sự thật?
 
