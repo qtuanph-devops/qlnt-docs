@@ -82,7 +82,7 @@ Trước khi tạo `Secret` trong Kubernetes namespace, tạo sẵn các giá tr
 | `DATABASE_URL` | **Có** | — | **Secret** | `postgres://qlnt_identity:<PASS>@<PG_HOST>:5432/qlnt_identity?sslmode=require` |
 | `REDIS_URL` | **Có** | — | **Secret** | `redis://:<PASS>@<REDIS_HOST>:6379/0` (hoặc `redis://<REDIS_HOST>:6379/0`). |
 | `APP_JWT_SECRET` | **Có** | — | **Secret** | Base64 key >= 32 bytes (dùng chung). |
-| `APP_ADMIN_PASSWORD` | **Có** | — | **Secret** | Mật khẩu tài khoản `admin` khởi tạo lần đầu. |
+| `APP_ADMIN_PASSWORD` | Không | — | *(đã bỏ bắt buộc)* | Service `identity` không còn tự seed user `admin` lúc khởi động; tài khoản quản trị được tạo thủ công qua SQL. |
 | `IDENTITY_INTERNAL_TOKEN` | Khuyến nghị **Có** | rỗng | **Secret** | Token bảo vệ `/internal/v1/**`. |
 | `SMTP_USERNAME` | Không | rỗng | **Secret** | Tài khoản SMTP (nếu bật auth). |
 | `SMTP_PASSWORD` | Không | rỗng | **Secret** | Mật khẩu/App password SMTP. |

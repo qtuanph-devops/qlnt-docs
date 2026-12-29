@@ -2,7 +2,7 @@
 
 Các Go microservice trong `qlnt-platform` **không tự tạo database và không tự chạy DDL/auto-migrate** khi khởi động (`gateway`, `bff`, `reporting` không dùng database; chỉ 4 service `identity`, `property`, `billing`, `notification` dùng PostgreSQL 17). Bạn cần tạo sẵn database, role và chạy 100% các file `.sql` trong thư mục này trước khi deploy.
 
-> Riêng service `identity` sẽ tự tạo 1 dòng user `admin` ban đầu (nếu chưa tồn tại) dựa trên biến môi trường `APP_ADMIN_PASSWORD`; phần bảng và index vẫn phải được tạo thủ công từ file SQL bên dưới.
+> Service `identity` **không còn tự tạo tài khoản `admin` khi khởi động**. Hãy tạo tài khoản quản trị thủ công qua SQL (hoặc chạy [05-seed-sample-data.sql](05-seed-sample-data.sql) cho môi trường dev/staging và đổi mật khẩu ngay trên production).
 
 ## Danh sách file SQL
 
