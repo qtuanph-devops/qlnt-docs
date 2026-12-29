@@ -9,7 +9,7 @@ Code Go **không tự tạo database, không tự tạo bảng và không tự k
 | Thành phần | Bắt buộc? | Service sử dụng | Ghi chú triển khai |
 |---|---|---|---|
 | **PostgreSQL 17** | **Bắt buộc** | `identity`, `property`, `billing`, `notification` | Cần 4 database & 4 role riêng (`qlnt_identity`, `qlnt_property`, `qlnt_billing`, `qlnt_notification`). Chạy thủ công 100% file `.sql` trong [database/](database/README.md). `gateway`, `bff`, `reporting` không dùng DB. |
-| **Redis 7** | **Bắt buộc** | Chỉ `identity` | Dùng lưu phiên đăng ký tạm (`registrations`) và mã OTP (`otps`) để hỗ trợ scale nhiều replica. 6 service còn lại không dùng Redis. |
+| **Redis 7** | **Bắt buộc** (`identity`), **Fail-open** (6 service còn lại) | **Cả 7 Go services** | `identity` dùng lưu phiên đăng ký/OTP/rate-limit + cache. 6 service còn lại (`gateway`, `property`, `billing`, `notification`, `bff`, `reporting`) kết nối fail-open qua `REDIS_URL` để rate-limit, distributed lock và cache đọc theo epoch O(1). |
 | **SMTP Server** | Tùy chọn (khi dùng OTP email) | Chỉ `identity` | Gửi OTP đăng ký và quên mật khẩu (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`). Nếu chưa cấu hình `SMTP_HOST`, service vẫn chạy nhưng API gửi OTP sẽ báo lỗi. |
 | **Message Broker (Kafka / RabbitMQ)** | **Không cần** | — | `notification` chủ động poll HTTP internal outbox của `billing` (`/internal/v1/outbox/events`) mỗi `OUTBOX_POLL_INTERVAL` (mặc định `2s`). |
 | **Kubernetes Ingress** | **Bắt buộc** | `web` (`8080`) và `gateway` (`9090`) | Chỉ expose `web` (path `/`) và `gateway` (path `/api`, `/admin`) ra ngoài qua Ingress. 6 service còn lại (`identity`, `property`, `billing`, `notification`, `bff`, `reporting`) chỉ expose nội bộ `ClusterIP`. |
@@ -221,7 +221,29 @@ Và tạo 4 Secret chứa `DATABASE_URL` riêng (tránh service này đọc nh�
 - `qlnt-billing-db-secret`: `DATABASE_URL=postgres://qlnt_billing:<PASS>@<PG_HOST>:5432/qlnt_billing?sslmode=require`
 - `qlnt-notification-db-secret`: `DATABASE_URL=postgres://qlnt_notification:<PASS>@<PG_HOST>:5432/qlnt_notification?sslmode=require`
 
-## 5. Checklist bảo mật repository
+## 5. Kiến trúc Redis, TTL & Bảo vệ bộ nhớ (7/7 Go Services)
+
+Toàn bộ 7 Go microservice dùng **chung 1 instance Redis** nhưng tách biệt theo **prefix riêng**, áp dụng **fail-open** (timeout `400ms`, nếu Redis lỗi sẽ log cảnh báo và tự fallback sang PostgreSQL/HTTP downstream, tuyệt đối không trả lỗi `500` hay làm crash pod) và **giới hạn payload tối đa `256 KB`/entry** để tránh phình RAM.
+
+### Cơ chế đồng bộ với Database (tránh cache cũ & xóa là mất ngay)
+- **O(1) Epoch Versioning (`*:ver`)**: Mỗi service sở hữu dữ liệu tăng counter (`INCR identity:ver`, `INCR property:ver`, `INCR billing:ver`, `INCR bff:ver`) ngay sau khi ghi/sửa/xóa thành công. Các service tổng hợp (`bff`, `reporting`, `notification`) đọc epoch bằng **1 lệnh `MGET`** và gắn thẳng vào cache key — dữ liệu đổi ở bất kỳ đâu thì cache liên quan tự vô hiệu hóa tức thì mà **không dùng `KEYS *`/`SCAN`**.
+- **Xóa tường minh (`DEL`)**: Khi xóa bản ghi (`DeleteOwnedUser`, `apartment.Delete`, `bill.Delete`, `notification.Delete`, `MarkRead`, `MarkAllRead`, gửi thông báo), service chủ động `DEL` ngay key chi tiết **kết hợp** tăng epoch.
+- **TTL ngắn vừa phải (30s–120s)**: Kể cả khi sửa/xóa trực tiếp trong PostgreSQL qua pgAdmin (bỏ qua API), dữ liệu vẫn tự làm mới trong vòng tối đa `30s–120s`.
+- **Không bao giờ cache dữ liệu mật**: `Login` và `ChangePassword` luôn đọc thẳng PostgreSQL; `PasswordHash` có `json:"-"` nên không bao giờ nằm trong Redis.
+
+| Service | Prefix / Keyspace | Mục đích | TTL | Cơ chế invalidate |
+|---|---|---|---|---|
+| `gateway` | `gateway:rl:{api\|auth}:<clientIP>` | Rate limit phân tán theo IP thật từ ALB (`X-Forwarded-For`), mặc định `300/60s` (API) và `60/60s` (Auth) | `60s` (sliding window Lua) | Hết hạn tự động |
+| `identity` | `identity:registration:*`, `identity:otp*`, `identity:forgot-password-attempts:*`, `identity:v<ver>:*` | Phiên đăng ký, OTP hash, rate-limit OTP/forgot-password, cache account/resident | Auth: `5m–15m`; Cache: `60s` | `DEL` khi xóa + `INCR identity:ver` sau mọi ghi |
+| `property` | `property:v<ver>:*` | Cache danh sách/chi tiết căn hộ, tầng, occupants | `90s` | `DEL` khi xóa + `INCR property:ver` sau mọi ghi |
+| `billing` | `billing:v<ver>:*`, `billing:lock:due-soon-reminder:<YYYY-MM-DD>` | Cache hóa đơn, lọc hóa đơn, đơn giá phí, distributed lock nhắc hạn ngày | `bills`: `45s`, `filter`: `30s`, `fee-unit`: `120s`, `lock`: `12h` | `DEL` khi xóa + `INCR billing:ver` sau mọi ghi |
+| `notification` | `notification:inbox:<residentID>`, `notification:manual-list`, `notification:user-res:v<idVer>:<user>`, `notification:lock:outbox-poll` | Cache inbox, broadcast, mapping user->resident, lock chống poll outbox trùng replica | `inbox`/`manual`: `30s`, `user-res`: `60s`, `lock`: `~1.5s` | `DEL` ngay sau đọc/xóa/gửi + gắn `identity:ver` |
+| `bff` | `bff:v<id>-<prop>-<bill>-<bff>:*` | Cache `ApartmentDetail` và lọc cư dân/admin | `apt-detail`: `45s`, `filter`: `30s` | `MGET` 4 epoch + `INCR bff:ver` sau mọi ghi |
+| `reporting` | `reporting:v<epochs>:*` | Cache `OverviewReport`, `RevenueReport`, `ApartmentReport` | `45s` | `MGET` epoch (`identity`/`property`/`billing`) |
+
+> **Lưu ý Kubernetes:** Chỉ cần gắn secret `qlnt-shared-secrets` (chứa `REDIS_URL`) cho cả **7 Helm chart** (trong đó đã bổ sung cho `gateway` ở `qlnt-deploy/helm-charts/gateway/values.yaml`).
+
+## 6. Checklist bảo mật repository
 
 - Không commit `.env`, private key, mật khẩu thật, hoặc dump database người dùng lên Git.
 - Chỉ đưa biến non-secret vào `ConfigMap` / `values.yaml`; toàn bộ password, DSN (`DATABASE_URL`, `REDIS_URL`), JWT secret và internal token phải đặt trong `Secret` hoặc External Secrets Manager.
