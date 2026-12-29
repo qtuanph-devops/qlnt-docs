@@ -1,49 +1,49 @@
 <mxfile host="65bd71144e">
     <diagram id="qlnt-cicd-gitops" name="04 CI CD GitOps">
-        <mxGraphModel dx="954" dy="961" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="950" pageHeight="500" background="light-dark(#ffffff, #121212)" math="0" shadow="0">
+        <mxGraphModel dx="1060" dy="430" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1060" pageHeight="430" background="#ffffff" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
-                <mxCell id="2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#17324D;" value="QuanLyPhongTro | CI/CD GitOps" vertex="1">
-                    <mxGeometry height="35" width="700" x="20" y="20" as="geometry"/>
+                <mxCell id="2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#17324D;" value="QuanLyPhongTro | CI/CD GitOps &amp; Argo CD ApplicationSet" vertex="1">
+                    <mxGeometry height="34" width="880" x="20" y="16" as="geometry"/>
                 </mxCell>
-                <mxCell id="3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4F6F7;strokeColor=#7F8C8D;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;" value="1 · Developer&lt;br&gt;Push / PR" vertex="1">
-                    <mxGeometry height="120" width="130" x="20" y="150" as="geometry"/>
+                <mxCell id="11" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#52606D;" value="Branch ruleset: dev → PR staging → PR main  ·  Only changed services rebuild &amp; roll out" vertex="1">
+                    <mxGeometry height="22" width="900" x="20" y="50" as="geometry"/>
                 </mxCell>
-                <mxCell id="4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EBF5FB;strokeColor=#2980B9;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;" value="2 · GitHub&lt;br&gt;qlnt-platform" vertex="1">
-                    <mxGeometry height="120" width="130" x="175" y="150" as="geometry"/>
+                <mxCell id="3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4F6F7;strokeColor=#7F8C8D;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#2C3E50;" value="1 · Developer&lt;br&gt;&lt;br&gt;&lt;small&gt;Push dev&lt;br&gt;Open PR → staging&lt;br&gt;or main&lt;/small&gt;" vertex="1">
+                    <mxGeometry height="150" width="148" x="20" y="110" as="geometry"/>
                 </mxCell>
-                <mxCell id="5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEDEC;strokeColor=#C0392B;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;" value="3 · Actions&lt;br&gt;Test · Docker build&lt;br&gt;Changed service" vertex="1">
-                    <mxGeometry height="120" width="130" x="330" y="150" as="geometry"/>
+                <mxCell id="4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EBF5FB;strokeColor=#2980B9;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#1B4F72;" value="2 · GitHub&lt;br&gt;&lt;br&gt;&lt;small&gt;qlnt-platform&lt;br&gt;Ruleset enforces&lt;br&gt;Platform CI&lt;/small&gt;" vertex="1">
+                    <mxGeometry height="150" width="148" x="194" y="110" as="geometry"/>
                 </mxCell>
-                <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEDEC;strokeColor=#C0392B;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="4 · GHCR + qlnt-deploy&lt;br&gt;Staging tag&lt;br&gt;Bot updates values" vertex="1">
-                    <mxGeometry height="120" width="130" x="485" y="150" as="geometry"/>
+                <mxCell id="5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEDEC;strokeColor=#C0392B;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#78281F;" value="3 · Actions CI&lt;br&gt;&lt;br&gt;&lt;small&gt;gofmt · vet&lt;br&gt;test -race · build&lt;br&gt;Docker (changed)&lt;/small&gt;" vertex="1">
+                    <mxGeometry height="150" width="148" x="368" y="110" as="geometry"/>
                 </mxCell>
-                <mxCell id="7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEDEC;strokeColor=#C0392B;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="5 · Argo CD&lt;br&gt;Watch qlnt-deploy&lt;br&gt;Sync" vertex="1">
-                    <mxGeometry height="120" width="130" x="640" y="150" as="geometry"/>
+                <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEDEC;strokeColor=#C0392B;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#78281F;" value="4 · GHCR &amp;amp; Deploy&lt;br&gt;&lt;br&gt;&lt;small&gt;Push staging-&amp;lt;sha&amp;gt;&lt;br&gt;Bot PR updates&lt;br&gt;values.yaml&lt;/small&gt;" vertex="1">
+                    <mxGeometry height="150" width="148" x="542" y="110" as="geometry"/>
                 </mxCell>
-                <mxCell id="8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EBF5FB;strokeColor=#2980B9;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="6 · AWS EKS&lt;br&gt;do2606 · qtuanph-ns&lt;br&gt;Rolling update" vertex="1">
-                    <mxGeometry height="120" width="130" x="795" y="150" as="geometry"/>
+                <mxCell id="7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEDEC;strokeColor=#C0392B;strokeWidth=2;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#78281F;" value="5 · Argo CD GitOps&lt;br&gt;&lt;br&gt;&lt;small&gt;qlnt-bootstrap →&lt;br&gt;ApplicationSet&lt;br&gt;Prune · Self-Heal&lt;/small&gt;" vertex="1">
+                    <mxGeometry height="150" width="148" x="716" y="110" as="geometry"/>
                 </mxCell>
-                <mxCell id="9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#AAB7B8;strokeWidth=1;fontFamily=Arial;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="Legend" vertex="1">
-                    <mxGeometry height="40" width="905" x="20" y="340" as="geometry"/>
+                <mxCell id="8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EBF5FB;strokeColor=#2980B9;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#1B4F72;" value="6 · AWS EKS&lt;br&gt;&lt;br&gt;&lt;small&gt;do2606 · qtuanph-ns&lt;br&gt;8/8 Apps Synced&lt;br&gt;Rolling Update&lt;/small&gt;" vertex="1">
+                    <mxGeometry height="150" width="148" x="890" y="110" as="geometry"/>
                 </mxCell>
-                <mxCell id="10" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#34495E;" value="Grey = developer · Blue = GitHub / Kubernetes · Coral = CI / GitOps" vertex="1">
-                    <mxGeometry height="26" width="860" x="42" y="347" as="geometry"/>
+                <mxCell id="9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8F9F9;strokeColor=#AAB7B8;strokeWidth=1.2;fontFamily=Arial;fontSize=11;fontColor=#2C3E50;align=left;verticalAlign=middle;spacingLeft=14;" value="&lt;b&gt;Legend:&lt;/b&gt;  Grey = Developer  ·  Blue = GitHub / AWS EKS  ·  Coral = GitHub Actions CI &amp;amp; Argo CD ApplicationSet GitOps" vertex="1">
+                    <mxGeometry height="42" width="1018" x="20" y="320" as="geometry"/>
                 </mxCell>
-                <mxCell id="12" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#566573;strokeWidth=2;endArrow=block;endFill=1;" target="4" value="">
+                <mxCell id="12" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#566573;strokeWidth=2.2;endArrow=block;endFill=1;" target="4" value="">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="13" edge="1" parent="1" source="4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2980B9;strokeWidth=2;endArrow=block;endFill=1;" target="5" value="">
+                <mxCell id="13" edge="1" parent="1" source="4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2980B9;strokeWidth=2.2;endArrow=block;endFill=1;" target="5" value="">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="14" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C0392B;strokeWidth=2;endArrow=block;endFill=1;" target="6" value="">
+                <mxCell id="14" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C0392B;strokeWidth=2.2;endArrow=block;endFill=1;" target="6" value="">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="15" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C0392B;strokeWidth=2;endArrow=block;endFill=1;" target="7" value="">
+                <mxCell id="15" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C0392B;strokeWidth=2.2;endArrow=block;endFill=1;" target="7" value="">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="16" edge="1" parent="1" source="7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2980B9;strokeWidth=2;endArrow=block;endFill=1;" target="8" value="">
+                <mxCell id="16" edge="1" parent="1" source="7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2980B9;strokeWidth=2.2;endArrow=block;endFill=1;" target="8" value="">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
             </root>
