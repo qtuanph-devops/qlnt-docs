@@ -1,0 +1,97 @@
+<mxfile host="65bd71144e">
+    <diagram id="qlnt-service-communication" name="02 Service Communication">
+        <mxGraphModel dx="954" dy="961" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="950" pageHeight="840" background="light-dark(#ffffff, #121212)" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#17324D;" value="QuanLyPhongTro | Service Calls" vertex="1">
+                    <mxGeometry height="35" width="700" x="20" y="15" as="geometry"/>
+                </mxCell>
+                <mxCell id="3" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#52606D;" value="Arrows = caller → callee · No secret values shown" vertex="1">
+                    <mxGeometry height="25" width="700" x="20" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#16A085;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;" value="gateway&lt;br&gt;:9090" vertex="1">
+                    <mxGeometry height="65" width="170" x="20" y="105" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#16A085;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;" value="web&lt;br&gt;:80 → :8080&lt;br&gt;No config / DB" vertex="1">
+                    <mxGeometry height="65" width="170" x="20" y="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBFB;fillOpacity=10;strokeColor=#16A085;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;fontFamily=Arial;fontSize=13;fontStyle=1;spacingTop=7;spacingLeft=10;" value="Gateway upstreams · *_URL" vertex="1">
+                    <mxGeometry height="180" width="710" x="220" y="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#16A085;strokeWidth=1.2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="identity :8082" vertex="1">
+                    <mxGeometry height="48" width="210" x="240" y="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#16A085;strokeWidth=1.2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="property :8080" vertex="1">
+                    <mxGeometry height="48" width="210" x="460" y="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#16A085;strokeWidth=1.2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="billing :8081" vertex="1">
+                    <mxGeometry height="48" width="210" x="680" y="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#16A085;strokeWidth=1.2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="notification :8084" vertex="1">
+                    <mxGeometry height="48" width="210" x="240" y="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#16A085;strokeWidth=1.2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="bff :8085" vertex="1">
+                    <mxGeometry height="48" width="210" x="460" y="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#16A085;strokeWidth=1.2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="reporting :8083" vertex="1">
+                    <mxGeometry height="48" width="210" x="680" y="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9FBFB;fillOpacity=10;strokeColor=#2980B9;strokeWidth=1.5;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;fontFamily=Arial;fontSize=13;fontStyle=1;spacingTop=7;spacingLeft=10;" value="Internal Calls" vertex="1">
+                    <mxGeometry height="335" width="910" x="20" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#16A085;strokeWidth=1.2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="bff" vertex="1">
+                    <mxGeometry height="48" width="160" x="40" y="335" as="geometry"/>
+                </mxCell>
+                <mxCell id="15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2F8;strokeColor=#2874A6;strokeWidth=1.2;fontFamily=Arial;fontSize=13;fontStyle=1;" value="Identity · Property · Billing" vertex="1">
+                    <mxGeometry height="48" width="300" x="600" y="335" as="geometry"/>
+                </mxCell>
+                <mxCell id="16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#16A085;strokeWidth=1.2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="reporting" vertex="1">
+                    <mxGeometry height="48" width="160" x="40" y="405" as="geometry"/>
+                </mxCell>
+                <mxCell id="17" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2F8;strokeColor=#2874A6;strokeWidth=1.2;fontFamily=Arial;fontSize=13;fontStyle=1;" value="Identity · Property · Billing" vertex="1">
+                    <mxGeometry height="48" width="300" x="600" y="405" as="geometry"/>
+                </mxCell>
+                <mxCell id="18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#16A085;strokeWidth=1.2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="notification" vertex="1">
+                    <mxGeometry height="48" width="160" x="40" y="475" as="geometry"/>
+                </mxCell>
+                <mxCell id="19" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2F8;strokeColor=#2874A6;strokeWidth=1.2;fontFamily=Arial;fontSize=13;fontStyle=1;" value="Identity · Property · Billing&lt;br&gt;&lt;small&gt;Billing: poll / ACK outbox&lt;/small&gt;" vertex="1">
+                    <mxGeometry height="48" width="300" x="600" y="475" as="geometry"/>
+                </mxCell>
+                <mxCell id="20" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F8F5;strokeColor=#16A085;strokeWidth=1.2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="billing" vertex="1">
+                    <mxGeometry height="48" width="160" x="40" y="545" as="geometry"/>
+                </mxCell>
+                <mxCell id="21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF2F8;strokeColor=#2874A6;strokeWidth=1.2;fontFamily=Arial;fontSize=13;fontStyle=1;" value="Property&lt;br&gt;&lt;small&gt;Apartment / occupancy lookup&lt;/small&gt;" vertex="1">
+                    <mxGeometry height="48" width="300" x="600" y="545" as="geometry"/>
+                </mxCell>
+                <mxCell id="22" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EBF5FB;strokeColor=#2980B9;strokeWidth=1.2;fontFamily=Arial;fontSize=13;fontStyle=1;" value="qlnt-shared-config&lt;br&gt;&lt;small&gt;Gateway + identity · property · billing · notification · bff · reporting&lt;br&gt;*_URL / *_BASE_URL&lt;/small&gt;" vertex="1">
+                    <mxGeometry height="115" width="285" x="20" y="660" as="geometry"/>
+                </mxCell>
+                <mxCell id="23" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEDEC;strokeColor=#C0392B;strokeWidth=1.2;fontFamily=Arial;fontSize=12;fontStyle=1;" value="qlnt-shared-secrets · values omitted&lt;br&gt;&lt;small&gt;Identity · Property · Billing · Notification · BFF · Reporting&lt;br&gt;APP_JWT_SECRET · APP_ADMIN_PASSWORD · REDIS_URL&lt;br&gt;four *_INTERNAL_TOKEN keys&lt;/small&gt;" vertex="1">
+                    <mxGeometry height="115" width="285" x="330" y="660" as="geometry"/>
+                </mxCell>
+                <mxCell id="24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F4ECF7;strokeColor=#8E44AD;strokeWidth=1.2;fontFamily=Arial;fontSize=12;fontStyle=1;" value="DB Secrets · DATABASE_URL&lt;br&gt;&lt;small&gt;qlnt-identity-db-secret → identity&lt;br&gt;qlnt-property-db-secret → property&lt;br&gt;qlnt-billing-db-secret → billing&lt;br&gt;qlnt-notification-db-secret → notification&lt;/small&gt;" vertex="1">
+                    <mxGeometry height="115" width="290" x="640" y="660" as="geometry"/>
+                </mxCell>
+                <mxCell id="25" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#52606D;" value="No Property → Identity runtime call (config only) · Verify live Pod envFrom wiring." vertex="1">
+                    <mxGeometry height="25" width="910" x="20" y="790" as="geometry"/>
+                </mxCell>
+                <mxCell id="26" edge="1" parent="1" source="4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#16A085;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;" target="6" value="*_URL">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="27" edge="1" parent="1" source="14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2874A6;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;" target="15" value="BASE_URL + token">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="28" edge="1" parent="1" source="16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2874A6;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;" target="17" value="BASE_URL + token">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="29" edge="1" parent="1" source="18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2874A6;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;" target="19" value="BASE_URL + token">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="30" edge="1" parent="1" source="20" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2874A6;strokeWidth=2;endArrow=block;endFill=1;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;" target="21" value="PROPERTY_BASE_URL">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
